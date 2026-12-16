@@ -1,6 +1,6 @@
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import dask
@@ -15,8 +15,8 @@ from pyproj import CRS
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import main  # noqa: E402
-from main import (  # noqa: E402
+import main
+from main import (
     NODATA,
     MaapEarthdataCredentialProvider,
     NativeGrid,
@@ -33,8 +33,6 @@ from main import (  # noqa: E402
     open_hls_collection,
     parse_args,
 )
-
-UTC = timezone.utc
 
 
 def test_parse_args_accepts_tile_contract_without_running_work():

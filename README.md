@@ -97,7 +97,9 @@ process_ids = [
     and process["version"] == process_version
 ]
 if len(process_ids) != 1:
-    raise ValueError(f"Expected one deployed process for version {process_version}, got {process_ids}")
+    raise ValueError(
+        f"Expected one deployed process for version {process_version}, got {process_ids}"
+    )
 process_id = process_ids[0]
 
 client = build_duckdb_client()
@@ -113,11 +115,8 @@ for collection in ("HLSL30_2.0", "HLSS30_2.0"):
             bbox=aoi_bbox,
             datetime=f"{overall_start.isoformat()}/{(overall_end - timedelta(microseconds=1)).isoformat()}",
         )
-        tile_ids.update(
-            tile_id
-            for item in items
-            if (tile_id := item_tile_id(item))
-        )
+        tile_ids.update(tile_id for item in items if (tile_id := item_tile_id(item)))
+
 
 def iter_job_inputs():
     month_start = overall_start

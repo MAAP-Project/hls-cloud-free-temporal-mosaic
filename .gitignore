@@ -164,3 +164,4 @@ cython_debug/
 .worktrees/
 output/
 dev-docs/plans/
+.DS_Store

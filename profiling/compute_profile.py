@@ -13,7 +13,7 @@ import sys
 import tempfile
 import time
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from types import ModuleType
 from typing import Any, cast
@@ -33,8 +33,8 @@ from rustac import DuckdbClient
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import main  # noqa: E402
-from main import NODATA, NativeGrid  # noqa: E402
+import main
+from main import NODATA, NativeGrid
 
 
 class TaskCounter(Callback):
@@ -250,8 +250,8 @@ def _timed_export(
                 tile_id="T15TYJ",
                 grid=grid,
                 bands=bands,
-                start_datetime=datetime(2025, 5, 1, tzinfo=timezone.utc),
-                end_datetime=datetime(2025, 5, 31, 23, 59, 59, tzinfo=timezone.utc),
+                start_datetime=datetime(2025, 5, 1, tzinfo=UTC),
+                end_datetime=datetime(2025, 5, 31, 23, 59, 59, tzinfo=UTC),
                 output_dir=Path(directory),
                 source_item_ids=source_item_ids,
                 dask_workers=workers,
