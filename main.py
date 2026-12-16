@@ -7,7 +7,7 @@ import logging
 import os
 import re
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import urlparse
@@ -119,8 +119,8 @@ def parse_datetime_utc(dt_string: str) -> datetime:
     """Parse an ISO datetime string and normalize it to UTC."""
     dt = datetime.fromisoformat(dt_string.replace("Z", "+00:00"))
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
-    return dt.astimezone(timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC)
 
 
 def normalize_tile_id(tile_id: str) -> str:
@@ -140,8 +140,8 @@ def normalize_interval(
     midnight or 23:59:59 on the last included day. The returned values are the
     UTC start, exclusive query end, and precise last included second.
     """
-    start = start_datetime.astimezone(timezone.utc)
-    end = end_datetime.astimezone(timezone.utc)
+    start = start_datetime.astimezone(UTC)
+    end = end_datetime.astimezone(UTC)
     if start.time() != datetime.min.time():
         raise ValueError("start_datetime must be at UTC midnight")
     if end <= start:
@@ -163,7 +163,7 @@ def normalize_interval(
 
 def format_datetime(dt: datetime) -> str:
     """Format a UTC datetime as RFC 3339 without a redundant offset."""
-    return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+    return dt.astimezone(UTC).isoformat().replace("+00:00", "Z")
 
 
 class MaapEarthdataCredentialProvider:
@@ -203,7 +203,7 @@ def get_earthdata_token() -> str:
         method="POST",
         headers={"Authorization": f"Basic {credentials}"},
     )
-    with urlopen(request, timeout=10) as response:  # noqa: S310
+    with urlopen(request, timeout=10) as response:
         payload = json.loads(response.read().decode())
     token = payload.get("access_token")
     if not token:
@@ -333,10 +333,10 @@ def hls_geoparquet_hrefs(
     collection: str, start_datetime: datetime, end_datetime: datetime
 ) -> list[str]:
     """Build exact monthly HREFs intersecting ``[start_datetime, end_datetime)``."""
-    month = start_datetime.astimezone(timezone.utc).replace(
+    month = start_datetime.astimezone(UTC).replace(
         day=1, hour=0, minute=0, second=0, microsecond=0
     )
-    end = end_datetime.astimezone(timezone.utc)
+    end = end_datetime.astimezone(UTC)
     hrefs = []
     while month < end:
         hrefs.append(
@@ -483,7 +483,7 @@ def open_hls_collection(
 
     spectral_arrays = []
     fmask_arrays = []
-    month = start_datetime.astimezone(timezone.utc).replace(
+    month = start_datetime.astimezone(UTC).replace(
         day=1, hour=0, minute=0, second=0, microsecond=0
     )
     for href in hls_geoparquet_hrefs(collection, start_datetime, end_datetime):
